@@ -36,3 +36,10 @@ The trade-off is deliberate: the parser does not validate regexes, resolve `Rewr
 Flags are only recognised when they are the final token and are wrapped in `[` and `]`. Apache requires flags to be last, so this matches real configurations, but a malformed line such as `RewriteRule ^/a$ [L] /b` will treat `[L]` as the substitution rather than raising an error. The parser trusts the directive shape rather than policing it.
 
 Quoted sections are honoured: `RewriteRule "^/with space$" /replacement [L]` keeps the pattern as a single token. A backslash escapes the next character inside or outside quotes, which means a literal backslash in a pattern must be written `\\` in the source string you pass in.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
